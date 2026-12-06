@@ -27,3 +27,25 @@ python deliver.py salida
 3. Ejecutar los comandos de prueba y entrega anteriores.
 
 Notas: El identificador del renglón no es estable entre llamado, adjudicación y ficha. La verificación exige una coincidencia sin ambigüedad de código, precio y cantidad en el detalle. Para enlazar con el llamado se exige un único renglón del código en cada lado y no se equiparan los IDs de renglón de ambos sistemas. El precio observado por proceso es un promedio ponderado si hubo más de una adjudicación compatible dentro del mismo renglón. No se presume que un llamado adjudicado fue pagado. Los montos son nominales; no se ajusta por inflación ni modalidad de compra. La publicación hasta diciembre de 2025 puede omitir adjudicaciones tardías de los últimos cierres.
+
+## Reproducir los escenarios de margen
+
+Se usan exclusivamente las **16 filas** de `backtest.csv`. Un precio estrictamente menor al costo es una pérdida unitaria en el escenario. Un precio igual o superior al piso preserva el margen objetivo, suponiendo que ese costo sea completo. El piso se redondea hacia arriba al centésimo para no subcotizar el objetivo.
+
+```python
+import csv
+from decimal import Decimal, ROUND_CEILING
+
+with open("backtest.csv", encoding="utf-8", newline="") as f:
+    precios = [Decimal(fila["actual"]) for fila in csv.DictReader(f)]
+assert len(precios) == 16
+
+margen = Decimal("0.15")
+for costo in map(Decimal, ("105", "120", "130")):
+    piso = (costo / (1 - margen)).quantize(Decimal("0.01"), rounding=ROUND_CEILING)
+    debajo_del_costo = sum(p < costo for p in precios)
+    alcanza_el_margen = sum(p >= piso for p in precios)
+    print(costo, piso, debajo_del_costo, alcanza_el_margen)
+```
+
+Resultado: `105 123.53 0 11`, `120 141.18 4 7`, `130 152.95 7 2`. Son frecuencias observadas bajo costos ilustrativos, no probabilidades de adjudicación ni retornos comprobados.
