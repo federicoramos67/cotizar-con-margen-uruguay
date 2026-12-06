@@ -2,7 +2,9 @@
 
 **¿De qué sirve ganar una licitación si la ganás vendiendo por debajo del margen que necesitás?**
 
-Este caso de portafolio toma una decisión comercial concreta: **calcular un precio mínimo y evaluar si existe respaldo histórico para cotizarlo**. Trabaja con adjudicaciones públicas de resmas A4 en Uruguay. No intenta predecir quién gana ni convierte un menor error en ganancias.
+Este análisis toma una decisión comercial concreta: **calcular un precio mínimo y evaluar si existe respaldo histórico para cotizarlo**. Trabaja con adjudicaciones públicas de resmas A4 en Uruguay. No intenta predecir quién gana ni convierte un menor error en ganancias.
+
+> **Hallazgo comercial:** para un margen del 15%, 11 de 16 compras tuvieron un precio compatible con un costo de UYU 105 por resma. Con un costo de UYU 130, solo 2 de 16. [Ver la decisión y sus límites](#5-cuándo-cotizar-y-cuándo-pasar).
 
 | Evidencia | Resultado |
 |---|---:|
@@ -43,25 +45,26 @@ El **MAE** es el promedio de las distancias entre cada estimación y el precio o
 
 Volumen y recencia redujeron el error de **UYU 21,92 a UYU 16,71 por resma** en este conjunto. Eso no prueba que la regla funcione en otra categoría, ni que sea mejor en cada caso: en el [último proceso de prueba](https://www.comprasestatales.gub.uy/consultas/detalle/id/1293422) estimó **UYU 145** y el precio adjudicado fue **UYU 250**. Solo 8 de 16 precios quedaron entre los cuartiles de sus comparables. La muestra incluye 13 compras directas, dos concursos de precios y una licitación abreviada; no avala extrapolar a licitaciones grandes.
 
-## 5. Convertir la evidencia en una decisión
+## 5. Cuándo cotizar y cuándo pasar
 
-En la [calculadora](Cotizar-con-margen-ARCE.xlsx), ingresá **costo total unitario sin IVA** y **margen objetivo sobre la venta**. El precio mínimo es **costo total ÷ (1 − margen objetivo)**. La planilla lo compara con la distribución histórica de la muestra, no con una cotización vigente.
+**El dato que cambia la decisión es tu costo total por resma.** Comparé tres escenarios de costo con los **16 precios adjudicados fuera de muestra**. Los precios de ARCE son observados; los costos y el margen objetivo del 15% son escenarios, no costos de los proveedores.
 
-- **Dentro o por debajo de la referencia central:** vale la pena revisar el llamado y sus condiciones.
-- **Por encima de la referencia central:** buscá comparables recientes de volumen y entrega similares.
-- **Por encima del cuartil alto:** no bajes del precio que protege tu margen solo para competir; verificá si el pliego justifica un precio distinto.
+| Costo total por resma | Precio mínimo para un margen del 15% | Adjudicaciones por debajo del costo | Adjudicaciones compatibles con el margen |
+|---|---:|---:|---:|
+| UYU 105 | UYU 123,53 | 0 de 16 | 11 de 16 |
+| UYU 120 | UYU 141,18 | 4 de 16 | 7 de 16 |
+| UYU 130 | UYU 152,95 | 7 de 16 | 2 de 16 |
 
-No se observan costos de los proveedores, todas las ofertas perdedoras ni la probabilidad de adjudicación. La diferencia entre estimaciones **no es ahorro ni rentabilidad realizada**.
+Todos los importes son por resma, sin IVA. «Compatible» significa que el precio adjudicado alcanzó el piso del escenario. No significa que tu oferta hubiera ganado. «Por debajo del costo» indica que vender a ese precio habría generado pérdida con ese costo, no que el proveedor adjudicado haya perdido dinero.
 
-## Reproducir el análisis
+- **Costo cercano a UYU 105:** priorizar el análisis del llamado. Ningún precio de la muestra quedó por debajo de ese costo y **11 de 16** admitieron el margen objetivo. Es más respaldo histórico, no riesgo cero.
+- **Costo cercano a UYU 120:** cotizar selectivamente. **4 de 16** precios no cubrieron ese costo y **7 de 16** permitieron un margen del 15%. Revisá que volumen, entrega y financiación sean comparables.
+- **Costo cercano a UYU 130:** no bajar el precio para competir. Solo **2 de 16** precios permitieron el margen objetivo y **7 de 16** quedaron por debajo del costo. Si el llamado no aporta evidencia reciente que justifique un precio mayor, **dejarlo pasar**.
 
-Con Python 3.12, desde la carpeta del repositorio:
+Para aplicar la regla, sumá compra, entrega, financiación y demás costos del llamado. En la [calculadora en Excel](Cotizar-con-margen-ARCE.xlsx), el piso es **costo total ÷ (1 − margen objetivo)**. No cotices por debajo de tu piso para intentar ganar. Si el mercado no lo sostiene, la decisión es buscar otro llamado o bajar el costo, no sacrificar el margen.
 
-```bash
-python -m pip install -r requirements.txt
-python -m unittest -v
-python assess.py
-python deliver.py salida
-```
+[Ver los precios utilizados](backtest.csv) · [Reproducir el cálculo y revisar las fuentes](METODOLOGIA.md#reproducir-los-escenarios-de-margen)
 
-Las tablas de entrada verificadas están incluidas. [Ver fuente, control de calidad y pasos de reextracción](METODOLOGIA.md). Para evaluar el uso comercial, el siguiente paso sería validar en un período nuevo y en otro producto, sin reajustar la regla a los mismos 16 resultados.
+## Conclusión
+
+**En estas 16 compras, hubo respaldo para evaluar una oferta con costo de UYU 105 por resma; con UYU 130, no lo tomaría como un llamado para competir por precio.** La diferencia es **11 contra 2** adjudicaciones compatibles con un margen del 15%. No es una probabilidad de ganar ni de perder plata: faltan las ofertas no adjudicadas y los costos reales. Sí es una forma verificable de filtrar oportunidades antes de comprometer recursos.
