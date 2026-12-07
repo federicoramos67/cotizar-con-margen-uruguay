@@ -1,10 +1,12 @@
 # Cotizar con margen 🇺🇾
 
-**¿De qué sirve ganar una licitación si la ganás vendiendo por debajo del margen que necesitás?**
+**¿Cuándo conviene cotizar una compra pública y cuándo es mejor dejarla pasar?**
 
-Este análisis toma una decisión comercial concreta: **calcular un precio mínimo y evaluar si existe respaldo histórico para cotizarlo**. Trabaja con adjudicaciones públicas de resmas A4 en Uruguay. No intenta predecir quién gana ni convierte un menor error en ganancias.
+Este proyecto cruza dos números que un proveedor necesita antes de preparar una oferta: **el precio mínimo que le deja margen** y **los precios que se adjudicaron en compras comparables**. El caso usa resmas A4 y datos públicos de Uruguay. Decide si vale la pena preparar una oferta; no predice qué proveedor va a ganar.
 
-> **Hallazgo comercial:** para un margen del 15%, 11 de 16 compras tuvieron un precio compatible con un costo de UYU 105 por resma. Con un costo de UYU 130, solo 2 de 16. [Ver la decisión y sus límites](#5-cuándo-cotizar-y-cuándo-pasar).
+> **Resultado:** al incorporar el volumen solicitado y la fecha de las compras comparables, el error medio pasó de **UYU 21,92 a 16,71 por resma** (**23,8% menos** en 16 procesos). A un margen objetivo ilustrativo del 15%, **11 de 16** precios fueron compatibles con un costo de UYU 105 por resma; con un costo de UYU 130, solo **2 de 16**. [Ver cómo cambia la decisión](#5-cuándo-cotizar-y-cuándo-pasar).
+
+**Para evaluar el proyecto:** [probá el Excel](Cotizar-con-margen-ARCE.xlsx) con tu costo y margen, [revisá los 16 resultados fila a fila](backtest.csv) o [reproducí el análisis](#reproducir-el-análisis).
 
 | Evidencia | Resultado |
 |---|---:|
@@ -18,9 +20,11 @@ Este análisis toma una decisión comercial concreta: **calcular un precio míni
 
 **[Abrir calculadora de margen en Excel](Cotizar-con-margen-ARCE.xlsx)** · **[Ver resultados fila a fila](backtest.csv)** · **[Ver muestra con enlaces a ARCE](verified_sample.csv)**
 
-## 1. Definir qué se estima
+## 1. Qué estima la herramienta
 
-La variable a estimar es el **precio unitario adjudicado en UYU sin IVA** para papel A4 de 75 g/m² en resmas de 500 hojas. La unidad de análisis es el **proceso de compra**, no cada oferta ni cada proveedor. Para decidir si cotizar hay otro dato indispensable: el costo total unitario del proveedor, que la fuente pública no incluye.
+**Python** extrae y verifica los datos, compara dos reglas de estimación y genera la gráfica y la planilla. **Excel** aplica el precio mínimo al costo y al margen que ingresa el usuario, sin obligarlo a correr Python.
+
+Se estima un **precio unitario adjudicado en UYU sin IVA**, por proceso de compra, para resmas de 500 hojas A4 de 75 g/m². El costo del proveedor no está en la fuente: lo tiene que aportar quien decide si cotizar.
 
 ## 2. Auditar la fuente antes de comparar
 
@@ -41,9 +45,22 @@ Para cada cierre de julio a noviembre, el histórico contiene solo precios adjud
 
 El **MAE** es el promedio de las distancias entre cada estimación y el precio observado. Se lee en pesos uruguayos por resma. Ambas reglas se miden sobre los mismos 16 cierres.
 
-## 4. Leer el resultado sin vender humo
+## 4. Qué funciona y dónde falla
 
 Volumen y recencia redujeron el error de **UYU 21,92 a UYU 16,71 por resma** en este conjunto. Eso no prueba que la regla funcione en otra categoría, ni que sea mejor en cada caso: en el [último proceso de prueba](https://www.comprasestatales.gub.uy/consultas/detalle/id/1293422) estimó **UYU 145** y el precio adjudicado fue **UYU 250**. Solo 8 de 16 precios quedaron entre los cuartiles de sus comparables. La muestra incluye 13 compras directas, dos concursos de precios y una licitación abreviada; no avala extrapolar a licitaciones grandes.
+
+## Reproducir el análisis
+
+Con Python 3.12, corré estos comandos desde el repositorio. Los archivos de entrada que usa la evaluación ya están incluidos:
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest -v
+python assess.py
+python deliver.py salida
+```
+
+El [análisis de prueba](backtest.csv) permite comprobar cuándo cerró cada llamado, cuándo se publicó su resultado, qué precios se estimaron y cuál fue el último dato usado para estimar. La [metodología](METODOLOGIA.md) documenta cómo recuperar las fuentes y reconstruir la muestra.
 
 ## 5. Cuándo cotizar y cuándo pasar
 
