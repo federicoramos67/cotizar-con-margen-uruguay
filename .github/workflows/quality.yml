@@ -1,0 +1,33 @@
+name: Calidad y reproducción
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ""
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - run: uv run python assess.py --check
+      - run: uv run python assess.py
+      - run: uv run python deliver.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cotizar-reportes
+          path: |
+            verified_sample.csv
+            backtest.csv
+            discard_audit.csv
+            Validacion-ARCE.png
+            Cotizar-con-margen-ARCE.xlsx

@@ -1,0 +1,22 @@
+[project]
+name = "cotizar-con-margen-uruguay"
+version = "0.1.0"
+description = "Backtest temporal auditable de compras públicas uruguayas"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pandas>=2.2,<3", "numpy>=2,<2.3", "lxml>=5,<7", "matplotlib>=3.9,<4", "XlsxWriter>=3.2,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["."]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

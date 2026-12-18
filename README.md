@@ -1,87 +1,79 @@
 # Cotizar con margen 🇺🇾
 
-**¿Cuándo conviene cotizar una compra pública y cuándo es mejor dejarla pasar?**
+**Una decisión comercial respaldada por datos, no una promesa de adjudicación.**
 
-Este proyecto cruza dos números que un proveedor necesita antes de preparar una oferta: **el precio mínimo que le deja margen** y **los precios que se adjudicaron en compras comparables**. El caso usa resmas A4 y datos públicos de Uruguay. Decide si vale la pena preparar una oferta; no predice qué proveedor va a ganar.
+Cruzo el precio mínimo que deja margen con precios de compras públicas comparables de Uruguay. El caso usa resmas A4 de 500 hojas, 75 g/m², en UYU sin IVA. Python valida fuentes y evalúa reglas sin mirar el futuro; Excel permite ingresar costo total y margen sin correr código.
 
-> **Resultado:** al incorporar el volumen solicitado y la fecha de las compras comparables, el error medio pasó de **UYU 21,92 a 16,71 por resma** (**23,8% menos** en 16 procesos). A un margen objetivo ilustrativo del 15%, **11 de 16** precios fueron compatibles con un costo de UYU 105 por resma; con un costo de UYU 130, solo **2 de 16**. [Ver cómo cambia la decisión](#5-cuándo-cotizar-y-cuándo-pasar).
+**Para evaluar el trabajo:** [abrí la calculadora Excel](Cotizar-con-margen-ARCE.xlsx), [revisá las predicciones](backtest.csv), [auditá las fuentes](verified_sample.csv) y [consultá los descartes](discard_audit.csv).
 
-**Para evaluar el proyecto:** [probá el Excel](Cotizar-con-margen-ARCE.xlsx) con tu costo y margen, [revisá los 16 resultados fila a fila](backtest.csv) o [reproducí el análisis](#reproducir-el-análisis).
+![Comparación temporal y error medido en esta muestra](Validacion-ARCE.png)
 
-| Evidencia | Resultado |
-|---|---:|
-| Procesos comparables con fechas suficientes | **43** |
-| Prueba temporal (julio a noviembre de 2025) | **16 procesos** |
-| Mediana histórica · error medio absoluto | **UYU 21,92/resma** |
-| Comparables por volumen y recencia · mismo error | **UYU 16,71/resma** |
-| Reducción del error en esta muestra | **23,8%** |
+<!-- findings:start -->
+## Hallazgos reproducidos
 
-![En 16 cierres, el error medio fue 21,92 UYU para la mediana histórica y 16,71 UYU para comparables por volumen y recencia. El último caso fue mal estimado por ambas reglas.](Validacion-ARCE.png)
+Muestra comparable: **43 procesos**; prueba temporal: **16 procesos**.
 
-**[Abrir calculadora de margen en Excel](Cotizar-con-margen-ARCE.xlsx)** · **[Ver resultados fila a fila](backtest.csv)** · **[Ver muestra con enlaces a ARCE](verified_sample.csv)**
+MAE histórico: **21.92 UYU/resma**. MAE volumen + recencia: **16.71 UYU/resma**.
+Reducción en esta muestra: **23.77%**.
+Entre P25 y P75: **8 de 16**. No es un intervalo calibrado.
 
-## 1. Qué estima la herramienta
+| Costo ilustrativo | Piso con margen 15% | Bajo costo | Compatible con margen |
+|---|---:|---:|---:|
+| UYU 105 | UYU 123.53 | 0 de 16 | 11 de 16 |
+| UYU 120 | UYU 141.18 | 4 de 16 | 7 de 16 |
+| UYU 130 | UYU 152.95 | 7 de 16 | 2 de 16 |
 
-**Python** extrae y verifica los datos, compara dos reglas de estimación y genera la gráfica y la planilla. **Excel** aplica el precio mínimo al costo y al margen que ingresa el usuario, sin obligarlo a correr Python.
+### Trazabilidad de descartes
 
-Se estima un **precio unitario adjudicado en UYU sin IVA**, por proceso de compra, para resmas de 500 hojas A4 de 75 g/m². El costo del proveedor no está en la fuente: lo tiene que aportar quien decide si cotizar.
+Cada fila aplica al saldo de la anterior **dentro de su etapa**. No sumar unidades diferentes. La agregación de proveedores en un renglón no es un descarte.
 
-## 2. Auditar la fuente antes de comparar
+Puente de unidades: 102 líneas elegibles se agregan en 101 renglones (no es pérdida de datos); luego quedan 93 renglones de procesos con ítem único antes del cruce.
 
-La [Agencia Reguladora de Compras Estatales](https://catalogodatos.gub.uy/dataset/arce-datos-historicos-de-compras) publica llamados y adjudicaciones en formato OCDS. El código 33672 identificó **126 líneas adjudicadas en UYU**, pero agrupaba A4, A3, A5 y oficio. Quedarse con el código habría mezclado productos con precios no comparables.
+| Etapa | Unidad | Motivo | Entrada | Descarte | Salida |
+|---|---|---|---:|---:|---:|
+| adjudicaciones | líneas | producto no verificado comparable | 126 | 24 | 102 |
+| adjudicaciones | líneas | versión repetida de adjudicación | 102 | 0 | 102 |
+| adjudicaciones | líneas | identificador o publicación inválido | 102 | 0 | 102 |
+| adjudicaciones | líneas | cantidad o precio inválido | 102 | 0 | 102 |
+| renglones adjudicados | renglones agregados | más de un ítem por proceso | 101 | 8 | 93 |
+| llamados | snapshots | identificador o fecha inválida | 108 | 0 | 108 |
+| llamados | snapshots | cantidad solicitada inválida | 108 | 0 | 108 |
+| llamados | snapshots | ítem, fecha o cantidad cambiante | 108 | 46 | 62 |
+| llamados | snapshots | snapshot no anterior al cierre | 62 | 0 | 62 |
+| llamados | snapshots | snapshot anterior redundante | 62 | 0 | 62 |
+| cruce | procesos | sin llamado elegible | 93 | 50 | 43 |
+| cruce | procesos | publicación anterior al cierre | 43 | 0 | 43 |
 
-- [Extraer los registros](extract.py): separar atributos del llamado, cantidades y fecha de cierre de los precios adjudicados.
-- [Verificar el producto](verify.py): contrastar código, precio y cantidad con el detalle oficial y exigir A4 de 500 hojas. Quedaron **102 líneas verificadas** de ese formato.
-- [Construir la muestra](assess.py): cruzar por identificador de proceso, no por número de renglón. Exigir un único renglón comparable a cada lado, descartar cambios de fecha o cantidad que introduzcan ambigüedad y, si corresponde, ponderar el precio por la cantidad adjudicada. Esto dejó **43 procesos**.
+El cruce comienza con un renglón por proceso de adjudicación elegible. Los snapshots no se suman a los procesos. Costos y margen son escenarios: no observamos costos reales ni ofertas perdedoras.
+<!-- findings:end -->
 
-## 3. Probar como si el resultado todavía no existiera
+## Método y decisión
 
-Para cada cierre de julio a noviembre, el histórico contiene solo precios adjudicados **publicados antes del día de cierre**. No se utiliza el resultado del propio llamado ni se hace una división aleatoria. Se necesitan al menos ocho antecedentes.
+- Verifico el producto contra el detalle oficial, no solo el código de catálogo 33672. [Metodología y procedencia](METODOLOGIA.md).
+- Conservo únicamente procesos con un renglón comparable por lado y fechas/cantidades consistentes. Versiones repetidas de una adjudicación se excluyen completas; proveedores distintos del mismo renglón se ponderan por cantidad.
+- Para cierres de julio a noviembre de 2025, exijo ocho antecedentes publicados antes del día del cierre. Base: mediana histórica. Alternativa: hasta diez procesos cercanos por volumen en 180 días; con pocos antecedentes, vuelve a la historia disponible.
+- El piso comercial es **costo total ÷ (1 − margen)**, redondeado **hacia arriba al centésimo** tanto en los escenarios como en el Excel. Si los comparables no lo sostienen, revisá entrega, financiación y evidencia reciente antes de comprometerte. Un escenario compatible no significa que tu oferta hubiera ganado.
 
-| Regla | Qué utiliza |
-|---|---|
-| Referencia | Mediana de todos los precios comparables disponibles a esa fecha. |
-| Alternativa | Mediana de hasta diez procesos con cantidades solicitadas similares, publicados en los últimos 180 días. Si no hay ocho en esa ventana, vuelve a la mediana histórica. |
+## Reproducir localmente
 
-El **MAE** es el promedio de las distancias entre cada estimación y el precio observado. Se lee en pesos uruguayos por resma. Ambas reglas se miden sobre los mismos 16 cierres.
-
-## 4. Qué funciona y dónde falla
-
-Volumen y recencia redujeron el error de **UYU 21,92 a UYU 16,71 por resma** en este conjunto. Eso no prueba que la regla funcione en otra categoría, ni que sea mejor en cada caso: en el [último proceso de prueba](https://www.comprasestatales.gub.uy/consultas/detalle/id/1293422) estimó **UYU 145** y el precio adjudicado fue **UYU 250**. Solo 8 de 16 precios quedaron entre los cuartiles de sus comparables. La muestra incluye 13 compras directas, dos concursos de precios y una licitación abreviada; no avala extrapolar a licitaciones grandes.
-
-## Reproducir el análisis
-
-Con Python 3.12, corré estos comandos desde el repositorio. Los archivos de entrada que usa la evaluación ya están incluidos:
+Requiere [uv](https://docs.astral.sh/uv/) y Python 3.12 (uv puede instalarlo). Desde esta carpeta:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m unittest -v
-python assess.py
-python deliver.py salida
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -q
+uv run python assess.py --check
+uv run python assess.py
+uv run python deliver.py
 ```
 
-El [análisis de prueba](backtest.csv) permite comprobar cuándo cerró cada llamado, cuándo se publicó su resultado, qué precios se estimaron y cuál fue el último dato usado para estimar. La [metodología](METODOLOGIA.md) documenta cómo recuperar las fuentes y reconstruir la muestra.
+`assess.py` regenera muestra, backtest, auditoría y únicamente el bloque de hallazgos entre marcadores. `--check` recalcula desde los CSV incluidos y falla si ese bloque está desactualizado, sin escribir. `deliver.py` genera Excel y PNG en la carpeta actual; admite otra carpeta como argumento. `requirements.txt` queda por compatibilidad; el entorno reproducible usa `pyproject.toml` y `uv.lock`.
 
-## 5. Cuándo cotizar y cuándo pasar
+En Git Bash con un `PYTHONPATH` externo heredado, prefijá los comandos con `PYTHONPATH='' PYTHONIOENCODING=utf-8` para evitar módulos ajenos al entorno. NumPy se restringe a <2.3 por advertencias de compatibilidad temporal con pandas 2.x; las versiones efectivas quedan bloqueadas.
 
-**El dato que cambia la decisión es tu costo total por resma.** Comparé tres escenarios de costo con los **16 precios adjudicados fuera de muestra**. Los precios de ARCE son observados; los costos y el margen objetivo del 15% son escenarios, no costos de los proveedores.
+## Alcance y límites
 
-| Costo total por resma | Precio mínimo para un margen del 15% | Adjudicaciones por debajo del costo | Adjudicaciones compatibles con el margen |
-|---|---:|---:|---:|
-| UYU 105 | UYU 123,53 | 0 de 16 | 11 de 16 |
-| UYU 120 | UYU 141,18 | 4 de 16 | 7 de 16 |
-| UYU 130 | UYU 152,95 | 7 de 16 | 2 de 16 |
+La reproducción usa **solo los CSV incluidos**, sin consultar ARCE ni servicios pagos. No revalida disponibilidad actual de las fuentes. Muestra pequeña y observacional: no mide causalidad, ganancias ni probabilidad de ganar; faltan costos reales, ofertas perdedoras y condiciones vigentes. P25–P75 es descriptivo, no una garantía. La comparación no está ajustada por inflación o modalidad.
 
-Todos los importes son por resma, sin IVA. «Compatible» significa que el precio adjudicado alcanzó el piso del escenario. No significa que tu oferta hubiera ganado. «Por debajo del costo» indica que vender a ese precio habría generado pérdida con ese costo, no que el proveedor adjudicado haya perdido dinero.
-
-- **Costo cercano a UYU 105:** priorizar el análisis del llamado. Ningún precio de la muestra quedó por debajo de ese costo y **11 de 16** admitieron el margen objetivo. Es más respaldo histórico, no riesgo cero.
-- **Costo cercano a UYU 120:** cotizar selectivamente. **4 de 16** precios no cubrieron ese costo y **7 de 16** permitieron un margen del 15%. Revisá que volumen, entrega y financiación sean comparables.
-- **Costo cercano a UYU 130:** no bajar el precio para competir. Solo **2 de 16** precios permitieron el margen objetivo y **7 de 16** quedaron por debajo del costo. Si el llamado no aporta evidencia reciente que justifique un precio mayor, **dejarlo pasar**.
-
-Para aplicar la regla, sumá compra, entrega, financiación y demás costos del llamado. En la [calculadora en Excel](Cotizar-con-margen-ARCE.xlsx), el piso es **costo total ÷ (1 − margen objetivo)**. No cotices por debajo de tu piso para intentar ganar. Si el mercado no lo sostiene, la decisión es buscar otro llamado o bajar el costo, no sacrificar el margen.
-
-[Ver los precios utilizados](backtest.csv) · [Reproducir el cálculo y revisar las fuentes](METODOLOGIA.md#reproducir-los-escenarios-de-margen)
-
-## Conclusión
-
-**En estas 16 compras, hubo respaldo para evaluar una oferta con costo de UYU 105 por resma; con UYU 130, no lo tomaría como un llamado para competir por precio.** La diferencia es **11 contra 2** adjudicaciones compatibles con un margen del 15%. No es una probabilidad de ganar ni de perder plata: faltan las ofertas no adjudicadas y los costos reales. Sí es una forma verificable de filtrar oportunidades antes de comprometer recursos.
+El workflow `.github/workflows/quality.yml` queda preparado localmente con sync bloqueado, lint, formato, pruebas y generación. **No fue ejecutado en GitHub.** Las verificaciones locales y los ciclos RED/GREEN están en `logs/`.
