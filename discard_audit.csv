@@ -1,0 +1,13 @@
+stage,unit,reason,input_count,discarded,output_count
+adjudicaciones,líneas,producto no verificado comparable,126,24,102
+adjudicaciones,líneas,versión repetida de adjudicación,102,0,102
+adjudicaciones,líneas,identificador o publicación inválido,102,0,102
+adjudicaciones,líneas,cantidad o precio inválido,102,0,102
+renglones adjudicados,renglones agregados,más de un ítem por proceso,101,8,93
+llamados,snapshots,identificador o fecha inválida,108,0,108
+llamados,snapshots,cantidad solicitada inválida,108,0,108
+llamados,snapshots,"ítem, fecha o cantidad cambiante",108,46,62
+llamados,snapshots,snapshot no anterior al cierre,62,0,62
+llamados,snapshots,snapshot anterior redundante,62,0,62
+cruce,procesos,sin llamado elegible,93,50,43
+cruce,procesos,publicación anterior al cierre,43,0,43
