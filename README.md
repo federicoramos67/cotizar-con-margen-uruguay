@@ -1,10 +1,12 @@
-# Cotizar con margen 🇺🇾
+![Cotizar con margen · Compras públicas de Uruguay](portada.png)
 
-**Una decisión comercial respaldada por datos, no una promesa de adjudicación.**
+**¿El precio de una compra pública cubre el costo y el margen que necesitás?**
 
-Cruzo el precio mínimo que deja margen con precios de compras públicas comparables de Uruguay. El caso usa resmas A4 de 500 hojas, 75 g/m², en UYU sin IVA. Python valida fuentes y evalúa reglas sin mirar el futuro; Excel permite ingresar costo total y margen sin correr código.
+[Descargar calculadora Excel](https://github.com/federicoramos67/cotizar-con-margen-uruguay/raw/refs/heads/main/Cotizar-con-margen-ARCE.xlsx) · [Método](METODOLOGIA.md) · [Predicciones](backtest.csv) · [Fuentes](verified_sample.csv) · [Descartes](discard_audit.csv)
 
-**Para evaluar el trabajo:** [abrí la calculadora Excel](Cotizar-con-margen-ARCE.xlsx), [revisá las predicciones](backtest.csv), [auditá las fuentes](verified_sample.csv) y [consultá los descartes](discard_audit.csv).
+Ingresá el costo total por resma y el margen deseado. La calculadora compara tu precio mínimo con adjudicaciones de ARCE para resmas A4 de 500 hojas y 75 g/m², en pesos uruguayos sin IVA.
+
+En los **16 procesos de prueba**, la regla que considera volumen y antigüedad de las compras redujo el error medio por resma. La comparación usa únicamente información disponible antes del cierre de cada llamado. No estima la probabilidad de ganar.
 
 ![Comparación temporal y error medido en esta muestra](Validacion-ARCE.png)
 
